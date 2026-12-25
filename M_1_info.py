@@ -43,8 +43,7 @@ def my_round(x, decimals=0):
     return np.floor(x * 10**decimals + 0.5) / 10**decimals
 
 
-year_list = list(range(2001, 2011))+list(range(2015, 2026))
-year_list.sort(reverse=True)
+year_list = sorted(df.loc[df["round_stage"] == "1st", "year"].unique().tolist(), reverse=True)
 
 st.set_page_config(layout='wide', page_title="M-1 Final Info", page_icon="")
 st.title("M-1グランプリ 決勝1stラウンド得点")
