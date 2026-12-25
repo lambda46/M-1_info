@@ -45,3 +45,24 @@ for(const [id,year] of [[766,2012],[-200101,null]]){
   assert(year ? html.includes(year+"年結成") : !html.includes("結成"));
   assert(!/null|undefined/.test(html));
 }
+// Only the two cross-year views and their CSVs exclude the 2001 audience score.
+run(`{
+  const row=csvRows.find(r=>r[0]===2001);
+  assert(row[4]===596 && row[5]===483 && row[6]===541.1);
+  assert(comparisons.every((e,i)=>e.year===2001 || e===events[i]));
+  assert(editions[2001].first[0].total===829);
+}`);
+assert(getNode('#detail').innerHTML.includes('829'));
+context.location.hash='#all';
+run('render();assert(csvRows.some(r=>r[1]===2001 && r[0]==="チュートリアル" && r[5]===483))');
+getNode('#rank').value='';
+run(`{
+  historyTable();
+  const rows=csvRows.filter(r=>r[1]===2001);
+  assert(rows.length===10);
+  const totals=[596,575,568,567,542,535,528,520,497,483];
+  for(const r of rows){
+    assert(r[5]===totals[r[4]-1] && r[6]===r[5]/7 && r[7]===r[5]);
+    assert(Math.abs(r[8]-deviation(r[5],totals))<1e-9);
+  }
+}`);

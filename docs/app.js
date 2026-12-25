@@ -30,6 +30,20 @@ const events = years.map(year=>{
     high:Math.max(...totals),low:Math.min(...totals),avg:mean(totals),
     jhigh:Math.max(...points),jlow:Math.min(...points),javg:mean(points),count:first.length,n:judges.length};
 });
+// Preserve the official totals for annual results and individual profiles.
+const comparisons = events.map(event=>{
+  if(event.year!==2001)return event;
+  const totals = event.first.map(r=>r.scores.reduce((a,b)=>a+b,0));
+  const first = event.first.map((r,i)=>{
+    const total = totals[i];
+    const rate = total/event.n;
+    return {...r,total,rate,seven:total,z:deviation(total,totals),
+      rank:1+totals.filter(t=>t>total).length};
+  });
+  return {...event,first,high:Math.max(...totals),low:Math.min(...totals),avg:mean(totals)};
+});
+const comparisonRows = comparisons.flatMap(e=>e.first.map(r=>({...r,last:r.total===e.low})));
+const comparisonNote = "2001年は一般審査を除き、審査員7人の合計（700点満点）で集計しています。";
 let year=years[0], page="year", metric="scores", sortKey="", direction=1, csvRows=[];
 const main=$("#main");
 const rank = n=>'<span class="rank r'+n+'">'+n+'</span>';
@@ -107,24 +121,24 @@ function historyPage(){
   main.innerHTML=heading("通算成績",csvBtn)+'<section class="card">'+section("コンビ別の決勝成績",'<span class="sub" id="count" aria-live="polite"></span>')+
     '<div class="filters"><input id="query" type="search" placeholder="コンビ名を検索" aria-label="コンビ名を検索">'+
     filter("agency","事務所",["吉本以外",...agencies])+filter("order","出番順",[...numbers,"トリ"])+filter("rank","順位",[...numbers,"最下位"])+
-    '<button data-action="reset">リセット</button></div><div id="history"></div><div class="note">順位はファーストラウンドの得点順です。同点は同順位とします。'+legend+'</div></section>';
+    '<button data-action="reset">リセット</button></div><div class="note" style="padding-top:0">'+comparisonNote+'</div><div id="history"></div><div class="note">順位はファーストラウンドの得点順です。同点は同順位とします。'+legend+'</div></section>';
   historyTable();
 }
 function historyTable(){
   const [query,agency,order,place]=["query","agency","order","rank"].map(k=>$("#"+k).value);
   const norm=x=>x.normalize("NFKC").toLowerCase().replace(/\s/g,"");
-  const rows=all.filter(r=>norm(r.name).includes(norm(query)) &&
+  const rows=comparisonRows.filter(r=>norm(r.name).includes(norm(query)) &&
     (!agency||(agency==="吉本以外"?!r.agency.includes("吉本興業"):r.agency===agency)) &&
     (!order||r.order===(order==="トリ"?editions[r.year].first.length:+order)) &&
-    (!place||(place==="最下位"?r.total===Math.min(...editions[r.year].first.map(a=>a.total)):r.rank===+place)));
+    (!place||(place==="最下位"?r.last:r.rank===+place)));
   $("#count").textContent=rows.length+" / "+all.length+" 組（延べ）";
   $("#history").innerHTML=table(rows,[nameColumn,["year","年",goYear],["agency","事務所"],orderColumn,rankColumn,totalColumn,
     ["rate","得点率",x=>heat(x,75,100,x.toFixed(2)+"%"),"heat"],["seven","7人換算",x=>x.toFixed(1)],["z","偏差値",x=>heat(x,30,70,x.toFixed(2)),"heat"]],"通算成績");
 }
 function compare(){
   const cols=[["year","開催年",goYear,"name"],["name","優勝コンビ",(_,e)=>nameBtn(e)],["count","組数"],["n","審査員数"],["high","最高点"],["low","最低点"],["avg","平均点",x=>x.toFixed(1)],["jhigh","最高採点"],["jlow","最低採点"],["javg","平均採点",x=>heat(x,75,100,x.toFixed(2)),"heat"]];
-  main.innerHTML=heading("大会比較",csvBtn)+'<section class="card">'+section("歴代大会の記録",'<span class="sub">全'+years.length+'大会</span>')+table(events,cols,"大会比較")+
-    '<div class="note">各大会の1stラウンドを集計。審査員数が異なる大会は、100点満点の平均採点で比較できます。</div></section>'+
+  main.innerHTML=heading("大会比較",csvBtn)+'<section class="card">'+section("歴代大会の記録",'<span class="sub">全'+years.length+'大会</span>')+table(comparisons,cols,"大会比較")+
+    '<div class="note">'+comparisonNote+'審査員数が異なる大会は、100点満点の平均採点で比較できます。</div></section>'+
     chart("大会別の得点分布",events.slice().reverse().map(e=>[e.year,e.first.flatMap(r=>r.scores.map((s,i)=>[r.name+" ／ "+e.judges[i],s]))]));
 }
 // Quartiles use linear interpolation. Whiskers stop at the furthest values inside 1.5 IQR.
@@ -216,7 +230,7 @@ document.addEventListener("click",ev=>{
   }else if(action==="csv")download();
   else if(action==="prev"||action==="next")location.hash="year/"+years[years.indexOf(year)+(action==="prev"?1:-1)];
   else if(action==="reset"){sortKey="";historyPage()}
-  else if(button.id==="about")showDetail('<h2 id="dialogTitle">データについて</h2><p>M-1 STATS は、M-1グランプリ決勝の非公式データサイトです。'+years.at(-1)+'年から'+years[0]+'年までの全'+years.length+'大会を収録しています。</p><p>表の見出しで並べ替え、コンビ名で過去の決勝成績を表示できます。CSVには表示中の集計表を出力します。</p><p><b>順位</b>　1stラウンドの合計点順です。同点は同順位で、最終決戦の優勝者とは異なる場合があります。</p><p><b>得点率</b>　合計点を満点で割った割合です。7人換算は得点率を700点満点に換算します。2001年は一般審査300点を含む1,000点満点です。</p><p><b>偏差値</b>　各大会の合計点または各審査員の採点を平均50、標準偏差10に換算します。標本標準偏差を使い、全員が同点なら50とします。</p><p>コンビ名と事務所はデータベースの登録時点の表記です。</p><a href="https://www.m-1gp.com/history/" target="_blank" rel="noopener">M-1グランプリ公式　大会の歴史 ↗</a>');
+  else if(button.id==="about")showDetail('<h2 id="dialogTitle">データについて</h2><p>M-1 STATS は、M-1グランプリ決勝の非公式データサイトです。'+years.at(-1)+'年から'+years[0]+'年までの全'+years.length+'大会を収録しています。</p><p>表の見出しで並べ替え、コンビ名で過去の決勝成績を表示できます。CSVには表示中の集計表を出力します。</p><p><b>順位</b>　1stラウンドの合計点順です。同点は同順位で、最終決戦の優勝者とは異なる場合があります。</p><p><b>得点率</b>　合計点を満点で割った割合です。7人換算は得点率を700点満点に換算します。2001年は年度別結果とコンビ個別画面では一般審査を含む1,000点満点です。通算成績と大会比較では一般審査を除いた700点満点で計算します。</p><p><b>偏差値</b>　各大会の合計点または各審査員の採点を平均50、標準偏差10に換算します。標本標準偏差を使い、全員が同点なら50とします。</p><p>コンビ名と事務所はデータベースの登録時点の表記です。</p><a href="https://www.m-1gp.com/history/" target="_blank" rel="noopener">M-1グランプリ公式　大会の歴史 ↗</a>');
 });
 main.addEventListener("change",ev=>{
   if(ev.target.id==="year")location.hash="year/"+ev.target.value;
