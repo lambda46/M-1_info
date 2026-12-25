@@ -33,8 +33,8 @@ h2:before{content:"";width:5px;height:21px;background:var(--red);transform:skew(
 .hero:before,.hero:after{content:"";position:absolute;inset:0;z-index:-1}
 .hero:before{background:repeating-conic-gradient(from 8deg at 115px 145px,#ffbe8020 0 7deg,transparent 7deg 18deg);mask-image:linear-gradient(to right,#000,transparent 42%)}
 .hero:after{background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff06 22px 32px);mask-image:linear-gradient(to left,#000,transparent 40%)}
-.hero img{width:19%;height:152px;object-fit:contain}
-.champ{flex:1;padding:16px 8px}
+
+.champ{flex:1;padding:20px 16px 20px 4%}
 .gold{color:#ffda81;font:800 italic 13px/1.5 Arial;letter-spacing:.15em}
 .champ strong{display:block;font-size:clamp(21px,2vw,30px);margin:4px 0}
 .champ small{color:#e1ddea}
@@ -88,14 +88,14 @@ dialog .scroll{max-height:54vh}
 dialog a{color:#b81732}
 .empty{text-align:center;padding:40px 15px}
 @media(max-width:950px){
- .wrap{width:95%}.bar{gap:4%}nav{gap:20px}.hero img{width:17%}.stats{width:47%}.stat b{font-size:23px}.champ strong{font-size:21px}.stat{font-size:12px}
+ .wrap{width:95%}.bar{gap:4%}nav{gap:20px}.stats{width:47%}.stat b{font-size:23px}.champ strong{font-size:21px}.stat{font-size:12px}
 }
 @media(max-width:720px){
  .wrap{width:93%}.bar{height:auto;flex-wrap:wrap;padding-top:12px;gap:8px}.brand{font-size:22px}.brand svg{width:29px}
  nav{order:3;width:100%;height:43px;justify-content:space-around;gap:0}nav a{flex:1}
  #about{font-size:11px}.title{margin:18px 0 13px}h1{font-size:21px}.step select{font-size:14px}.step button{padding:5px 10px}
  .hero{flex-wrap:wrap;background:linear-gradient(125deg,#7c162d,#191d36 55%,#0f172a)}.hero:before{background-position:0 -40px;mask-image:linear-gradient(135deg,black,transparent 52%)}
- .hero img{width:34%;height:110px}.champ{padding:10px 6px}.champ strong{font-size:19px}.gold{font-size:11px}
+ .champ{padding:16px 20px}.champ strong{font-size:19px}.gold{font-size:11px}
  .stats{width:100%;border-top:1px solid #ffffff24;padding:10px 0;background:#0b11283d}.stat:first-child{border:none}.stat b{font-size:21px;margin:0}.stat{font-size:11px}
  .card{margin-top:15px}.section{padding:15px 12px;flex-wrap:wrap;gap:6px}h2{font-size:16px;gap:6px}h2:before{height:17px;width:4px}
  .switch button{padding:5px 9px;font-size:12px}.actions{gap:6px}.csv{padding:7px}.csv span{display:none}
@@ -108,7 +108,7 @@ td.heat{min-width:68px}
  td.heat{min-width:64px}
  .scroll{max-height:none}
  .section .actions{margin-left:auto}
- .hero img{height:105px}
+ 
  .champ{min-width:0}
 }
 @media(max-width:385px){

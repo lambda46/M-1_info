@@ -95,7 +95,7 @@ function annual(e){
   const step='<div class="step"><button data-action="prev" aria-label="前の大会" '+(index===years.length-1?'disabled':'')+'>‹</button><select aria-label="開催年" id="year">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'年</option>').join("")+'</select><button data-action="next" aria-label="次の大会" '+(!index?'disabled':'')+'>›</button></div>';
   const stat=(label,value,unit)=>'<div class="stat">'+label+'<b>'+value+'<small>'+unit+'</small></b></div>';
   main.innerHTML=heading("年度別結果",step)+
-    '<section class="hero"><img src="trophy.svg" alt=""><div class="champ"><div class="gold">'+year+' CHAMPION</div><strong>'+esc(e.champ.name)+'</strong><small>最終決戦　'+e.champ.total+' / '+e.n+' 票</small></div><div class="stats">'+
+    '<section class="hero"><div class="champ"><div class="gold">'+year+' CHAMPION</div><strong>'+esc(e.champ.name)+'</strong><small>最終決戦　'+e.champ.total+' / '+e.n+' 票</small></div><div class="stats">'+
     stat("1st 最高得点",e.high,"点")+stat("1st 平均点",e.avg.toFixed(1),"点")+stat("審査員",e.n,"人")+'</div></section>'+
     '<section class="card" id="first"></section><section class="card">'+section("最終決戦",'<span class="sub">★ 投票あり</span>')+
     table(e.final.map(r=>({...r,...r.scores})),[orderColumn,nameColumn,rankColumn,["total","得票数",x=>x+"票","total"],...e.judges.map((j,i)=>[i,j,x=>x?'<span class="yes">★</span>':'<span class="no">—</span>'])],"最終決戦",false,false)+'</section>'+
