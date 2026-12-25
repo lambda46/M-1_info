@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 160">
+<defs>
+<linearGradient id="cup"><stop stop-color="#b86512"/><stop offset=".15" stop-color="#ffc245"/><stop offset=".28" stop-color="#fff4bb"/><stop offset=".42" stop-color="#ffda6b"/><stop offset=".65" stop-color="#d68612"/><stop offset=".85" stop-color="#ffcf50"/><stop offset="1" stop-color="#fff7b8"/></linearGradient>
+<linearGradient id="edge" x2="0" y2="1"><stop stop-color="#fff5ad"/><stop offset=".45" stop-color="#ffcf57"/><stop offset="1" stop-color="#a95913"/></linearGradient>
+<path id="handle" d="M92 44H68Q63 44 68 56Q77 80 103 83" fill="none" stroke="url(#edge)" stroke-width="6"/>
+<path id="star" d="M0-9L2-2L9 0L2 2L0 9L-2 2L-9 0L-2-2Z" fill="#fff4c6"/>
+</defs>
+<g fill="#fec54b"><path d="M24 60l11 5-3 5-9-7zM196 24l6-9 4 3-7 8zM199 103l7-4 5 5-10 3zM56 119l-4-8 5-3 3 9zM169 126l7 8-3 2-8-6zM75 20l-4-12 5 2 3 8z"/></g>
+<path fill="#f2444b" d="M40 35l7-5 4 7-9 4zM180 85l10 4-3 6-10-7zM80 98l5-6 4 8-6 2zM224 38l8-9 3 4-9 8zM43 141l5-11 5 3-7 9zM140 13l10-7 2 4-10 5z"/>
+<use href="#star" x="49" y="87"/><use href="#star" x="176" y="26"/><use href="#star" x="213" y="69"/><use href="#star" x="95" y="125"/>
+<use href="#handle"/><use href="#handle" transform="translate(250 0) scale(-1 1)"/>
+<path fill="url(#cup)" d="M117 88h16c-4 19-3 24 11 31h-38c14-7 15-12 11-31"/>
+<rect x="115" y="97" width="20" height="6" rx="3" fill="url(#edge)"/>
+<path fill="url(#cup)" d="M85 35h80q-4 60-40 61Q89 95 85 35"/>
+<path fill="#fff7ce" opacity=".45" d="M96 37h8q1 34 12 50-16-10-20-50"/>
+<rect x="82" y="31" width="86" height="8" rx="4" fill="url(#edge)"/>
+<path fill="#a85d0e" d="M125 48l4 10 11 1-8 7 2 11-9-6-9 6 2-11-8-7 11-1z"/>
+<path fill="#ffea8a" d="M125 47l4 10 11 1-8 7 2 10-9-6-9 6 2-10-8-7 11-1z"/>
+<rect x="101" y="117" width="48" height="6" rx="2" fill="url(#edge)"/>
+<path fill="#252136" stroke="#e7a337" stroke-width="2" d="M100 124h50l4 16H96z"/>
+<rect x="109" y="127" width="32" height="10" rx="1" fill="url(#cup)"/>
+<rect x="90" y="140" width="70" height="5" rx="2" fill="url(#cup)"/>
+<use href="#star" x="91" y="34"/>
+</svg>
