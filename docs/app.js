@@ -209,7 +209,9 @@ document.addEventListener("click",ev=>{
     document.querySelector('[data-metric="'+mode+'"]').focus({preventScroll:true});
   }else if(id){
     const rows=all.filter(r=>r.id===+id);
-    showDetail('<h2 id="dialogTitle">'+esc(rows[0].name)+'</h2><p>'+esc(rows[0].agency)+'　決勝進出 '+rows.length+'回</p>'+
+    const {name,agency,formationYear}=rows[0];
+    const profile=[agency,formationYear && formationYear+"年結成","決勝進出 "+rows.length+"回"];
+    showDetail('<h2 id="dialogTitle">'+esc(name)+'</h2><p>'+profile.filter(Boolean).map(esc).join("　")+'</p>'+
       table(rows,[["year","開催年",goYear],orderColumn,["rank","1st順位",rank],totalColumn,zColumn,["votes","最終決戦",(x,r)=>x==null?"—":(editions[r.year].final.find(t=>t.id===r.id).rank===1?"優勝　":"")+x+"票"]],"決勝成績",false,false));
   }else if(action==="csv")download();
   else if(action==="prev"||action==="next")location.hash="year/"+years[years.indexOf(year)+(action==="prev"?1:-1)];

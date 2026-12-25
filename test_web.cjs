@@ -38,3 +38,10 @@ run('historyTable();assert(csvRows.length>=years.length+1)');
 context.location.hash='#compare';
 run('render();assert(csvRows.length===years.length+1);assert(!/NaN|undefined/.test(main.innerHTML));download()');
 console.log(run('[years.length,all.length,events.reduce((s,e)=>s+e.final.length,0)]'));
+for(const [id,year] of [[766,2012],[-200101,null]]){
+  handlers.click({target:{closest:s=>s==="button"?{dataset:{id:String(id)}}:null}});
+  const html=getNode("#detail").innerHTML;
+  assert(html.includes("決勝進出"));
+  assert(year ? html.includes(year+"年結成") : !html.includes("結成"));
+  assert(!/null|undefined/.test(html));
+}

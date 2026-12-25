@@ -9,18 +9,21 @@ def export(db):
     editions = {}
     rows = db.execute("""
         SELECT f.year, f.round_stage, f.performance_order, c.combi_id,
-               c.combi_name, c.agency, f.total_score, j.judge_name, s.score
+               c.combi_name, c.agency, CAST(strftime('%Y', c.formation_date) AS INTEGER),
+               f.total_score, j.judge_name, s.score
         FROM final_performances f JOIN combis c USING(combi_id)
         JOIN judge_scores s USING(performance_id) JOIN judges j USING(judge_id)
         ORDER BY f.year DESC, f.round_stage, f.performance_order, s.id
     """)
-    for year, stage, order, cid, name, agency, total, judge, score in rows:
+    for year, stage, order, cid, name, agency, formation_year, total, judge, score in rows:
         event = editions.setdefault(year, {"judges": [], "first": {}, "final": {}})
         if judge not in event["judges"]:
             event["judges"].append(judge)
         group = event[{"1st": "first", "Final": "final"}[stage]]
         item = group.setdefault(order, dict(id=cid, name=name, agency=agency.removeprefix("プロ（").removesuffix("）"),
                                             order=order, total=total, scores={}))
+        if formation_year:
+            item["formationYear"] = formation_year
         if item["id"] != cid or judge in item["scores"]:
             raise ValueError((year, stage, order, judge))
         item["scores"][judge] = score
