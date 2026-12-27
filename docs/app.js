@@ -21,9 +21,9 @@ const events = years.map(year=>{
   for(const r of first){
     r.rate = r.total/(judges.length+(year===2001?3:0));
     r.seven = r.rate*7;
-    r.standard = zScore(r.total,totals);
-    r.z = 50+10*r.standard;
+    r.z = deviation(r.total,totals);
     r.standards = r.scores.map((x,i)=>zScore(x,first.map(t=>t.scores[i])));
+    r.zSum = r.standards.reduce((sum,v)=>sum+v,0);
     r.zs = r.standards.map(v=>50+10*v);
     r.votes = final.find(t=>t.id===r.id)?.total;
     all.push(r);
@@ -114,9 +114,11 @@ function firstTable(e){
   const cols=[orderColumn,nameColumn,rankColumn,totalColumn];
   if(year===2001)cols.push(["audience","一般"]);
   e.judges.forEach((j,i)=>cols.push(["s"+i,j,cell,"heat"]));
-  cols.push(rateColumn,zColumn,["standard","Z得点",formatZ]);
+  cols.push(rateColumn,zColumn,["zSum","Z得点",formatZ]);
   const rows=e.first.map(r=>({...r,...Object.fromEntries(r[metric].map((v,i)=>["s"+i,v]))}));
-  const note=(year===2001?"一般審査（300点満点）を合計に含みます。 ":"")+(standard?"審査員列は各審査員の採点、右端は合計点をそれぞれ大会内で標準化しています。":metric==="zs"?"審査員ごとに採点を偏差値に換算しています。":"審査員の平均採点　"+e.javg.toFixed(2)+" 点")+(standard?"":"　Z得点＝（合計点 − 大会平均点）÷ 標本標準偏差（n−1）。");
+  const note=(year===2001?"一般審査は合計点に含め、Z得点からは除いています。 ":"")+
+    (standard?"":metric==="zs"?"審査員ごとに採点を偏差値に換算しています。 ":"審査員の平均採点　"+e.javg.toFixed(2)+" 点　")+
+    "右端のZ得点は、各審査員のZ得点を丸めずに合計し、小数第2位まで表示しています。";
   $("#first").innerHTML=section("ファーストラウンド",controls)+table(rows,cols,"ファーストラウンド")+
     '<div class="note"><span>'+note+'</span>'+legend+'</div>';
 }
