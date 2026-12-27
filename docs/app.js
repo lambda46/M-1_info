@@ -2,11 +2,12 @@
 const $ = s => document.querySelector(s);
 const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 const mean = xs => xs.reduce((a,b)=>a+b,0) / xs.length;
-const deviation = (x,xs) => {
+const zScore = (x,xs) => {
   const avg = mean(xs);
   const sd = Math.sqrt(xs.reduce((a,n)=>a+(n-avg)**2,0)/(xs.length-1));
-  return sd ? 50+10*(x-avg)/sd : 50;
+  return sd ? (x-avg)/sd : 0;
 };
+const deviation = (x,xs)=>50+10*zScore(x,xs);
 const years = Object.keys(editions).map(Number).sort((a,b)=>b-a);
 const all = [];
 const events = years.map(year=>{
@@ -20,8 +21,10 @@ const events = years.map(year=>{
   for(const r of first){
     r.rate = r.total/(judges.length+(year===2001?3:0));
     r.seven = r.rate*7;
-    r.z = deviation(r.total,totals);
-    r.zs = r.scores.map((x,i)=>deviation(x,first.map(t=>t.scores[i])));
+    r.standard = zScore(r.total,totals);
+    r.z = 50+10*r.standard;
+    r.standards = r.scores.map((x,i)=>zScore(x,first.map(t=>t.scores[i])));
+    r.zs = r.standards.map(v=>50+10*v);
     r.votes = final.find(t=>t.id===r.id)?.total;
     all.push(r);
   }
@@ -103,14 +106,17 @@ function annual(e){
   firstTable(e);
 }
 function firstTable(e){
-  const z=metric==="zs";
-  const controls='<div class="switch">'+[["scores","得点"],["zs","偏差値"]].map(([key,label])=>'<button aria-pressed="'+(metric===key)+'" data-metric="'+key+'">'+label+'</button>').join("")+'</div>'+csvBtn;
+  const standard=metric==="standards";
+  const formatZ=x=>x.toFixed(2).replace(/^-0\.00$/,"0.00");
+  const cell=standard ? x=>heat(x,-2,2,formatZ(x))
+    : metric==="zs" ? x=>heat(x,30,70,x.toFixed(2)) : x=>heat(x,e.jlow,e.jhigh);
+  const controls='<div class="switch">'+[["scores","得点"],["zs","偏差値"],["standards","Z得点"]].map(([key,label])=>'<button aria-pressed="'+(metric===key)+'" data-metric="'+key+'">'+label+'</button>').join("")+'</div>'+csvBtn;
   const cols=[orderColumn,nameColumn,rankColumn,totalColumn];
   if(year===2001)cols.push(["audience","一般"]);
-  e.judges.forEach((j,i)=>cols.push(["s"+i,j,x=>z?heat(x,30,70,x.toFixed(2)):heat(x,e.jlow,e.jhigh),"heat"]));
-  cols.push(rateColumn,zColumn);
+  e.judges.forEach((j,i)=>cols.push(["s"+i,j,cell,"heat"]));
+  cols.push(rateColumn,zColumn,["standard","Z得点",formatZ]);
   const rows=e.first.map(r=>({...r,...Object.fromEntries(r[metric].map((v,i)=>["s"+i,v]))}));
-  const note=(year===2001?"一般審査（300点満点）を合計に含みます。 ":"")+(z?"審査員ごとに採点を偏差値に換算しています。":"審査員の平均採点　"+e.javg.toFixed(2)+" 点");
+  const note=(year===2001?"一般審査（300点満点）を合計に含みます。 ":"")+(standard?"審査員列は各審査員の採点、右端は合計点をそれぞれ大会内で標準化しています。":metric==="zs"?"審査員ごとに採点を偏差値に換算しています。":"審査員の平均採点　"+e.javg.toFixed(2)+" 点")+(standard?"":"　Z得点＝（合計点 − 大会平均点）÷ 標本標準偏差（n−1）。");
   $("#first").innerHTML=section("ファーストラウンド",controls)+table(rows,cols,"ファーストラウンド")+
     '<div class="note"><span>'+note+'</span>'+legend+'</div>';
 }
