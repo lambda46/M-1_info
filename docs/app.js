@@ -4,7 +4,7 @@ const esc = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replac
 const mean = xs => xs.reduce((a,b)=>a+b,0) / xs.length;
 const zScore = (x,xs) => {
   const avg = mean(xs);
-  const sd = Math.sqrt(xs.reduce((a,n)=>a+(n-avg)**2,0)/(xs.length-1));
+  const sd = Math.sqrt(xs.reduce((a,n)=>a+(n-avg)**2,0)/xs.length);
   return sd ? (x-avg)/sd : 0;
 };
 const deviation = (x,xs)=>50+10*zScore(x,xs);
@@ -238,7 +238,7 @@ document.addEventListener("click",ev=>{
   }else if(action==="csv")download();
   else if(action==="prev"||action==="next")location.hash="year/"+years[years.indexOf(year)+(action==="prev"?1:-1)];
   else if(action==="reset"){sortKey="";historyPage()}
-  else if(button.id==="about")showDetail('<h2 id="dialogTitle">データについて</h2><p>M-1 STATS は、M-1グランプリ決勝の非公式データサイトです。'+years.at(-1)+'年から'+years[0]+'年までの全'+years.length+'大会を収録しています。</p><p>表の見出しで並べ替え、コンビ名で過去の決勝成績を表示できます。CSVには表示中の集計表を出力します。</p><p><b>順位</b>　1stラウンドの合計点順です。同点は同順位で、最終決戦の優勝者とは異なる場合があります。</p><p><b>得点率</b>　合計点を満点で割った割合です。7人換算は得点率を700点満点に換算します。2001年は年度別結果とコンビ個別画面では一般審査を含む1,000点満点です。通算成績と大会比較では一般審査を除いた700点満点で計算します。</p><p><b>偏差値</b>　各大会の合計点または各審査員の採点を平均50、標準偏差10に換算します。標本標準偏差を使い、全員が同点なら50とします。</p><p>コンビ名と事務所はデータベースの登録時点の表記です。</p><a href="https://www.m-1gp.com/history/" target="_blank" rel="noopener">M-1グランプリ公式　大会の歴史 ↗</a>');
+  else if(button.id==="about")showDetail('<h2 id="dialogTitle">データについて</h2><p>M-1 STATS は、M-1グランプリ決勝の非公式データサイトです。'+years.at(-1)+'年から'+years[0]+'年までの全'+years.length+'大会を収録しています。</p><p>表の見出しで並べ替え、コンビ名で過去の決勝成績を表示できます。CSVには表示中の集計表を出力します。</p><p><b>順位</b>　1stラウンドの合計点順です。同点は同順位で、最終決戦の優勝者とは異なる場合があります。</p><p><b>得点率</b>　合計点を満点で割った割合です。7人換算は得点率を700点満点に換算します。2001年は年度別結果とコンビ個別画面では一般審査を含む1,000点満点です。通算成績と大会比較では一般審査を除いた700点満点で計算します。</p><p><b>偏差値</b>　各大会の合計点または各審査員の採点を平均50、標準偏差10に換算します。母標準偏差（分母はその大会の決勝進出組数）を使い、全組が同点なら50とします。</p><p><b>Z得点</b>　審査員ごとに、各組の得点から平均点を引き、母標準偏差で割ります。全組が同点なら0とします。右端の列は審査員別のZ得点の合計です。</p><p>コンビ名と事務所はデータベースの登録時点の表記です。</p><a href="https://www.m-1gp.com/history/" target="_blank" rel="noopener">M-1グランプリ公式　大会の歴史 ↗</a>');
 });
 main.addEventListener("change",ev=>{
   if(ev.target.id==="year")location.hash="year/"+ev.target.value;
